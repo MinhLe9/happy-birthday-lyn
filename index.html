@@ -313,11 +313,11 @@ audio.ontimeupdate = () => { if (audio.duration) $('barFill').style.width = (aud
     holder.replaceChildren(copy);
     night.classList.remove('done');
     night.classList.add('on');
-    text.textContent = 'Nhắm mắt lại và ước một điều đi nào, Bánh Rán 🌠';
+    text.textContent = 'Nhắm mắt lại và ước một điều đi nào ạ 🌠';
     btn.hidden = false;
     btn.disabled = true;                        // chờ vài giây để ước
     later(() => {
-      text.textContent = 'Ước xong chưa? Thổi nến thôi! 🕯️';
+      text.textContent = 'Nếu uóc xong gòi thì Thổi nến nhoé 🕯️';
       btn.disabled = false;
     }, 4000);
   }
@@ -340,7 +340,7 @@ audio.ontimeupdate = () => { if (audio.duration) $('barFill').style.width = (aud
   function celebrate() {
     night.classList.add('done');
     btn.hidden = true;
-    text.textContent = 'Chúc mừng sinh nhật! Mong điều ước của Bánh Rán sẽ thành sự thật 💖';
+    text.textContent = 'Chúc mừng sinh nhật em! Anh sẽ không hỏi em ước gì đâu nhưng anh mong điều ước của em sẽ thành sự thật 💖';
     const icons = ['🎉', '💗', '🌸', '✨', '🎀'];
     for (let i = 0; i < 36; i++) {
       const c = document.createElement('span');
