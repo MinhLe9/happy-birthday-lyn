@@ -289,5 +289,124 @@ $('giftForm').addEventListener('submit', async e => {
   btn.disabled = false;
 });
 </script>
+<!-- ===== ƯỚC & THỔI NẾN: dán toàn bộ đoạn này ngay TRƯỚC thẻ </body> ===== -->
+<style>
+.cake.clickable{cursor:pointer}
+.cake-tip{margin-top:8px;font-weight:700;font-size:14px}
+.wish-night{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;text-align:center;overflow:hidden auto;background:rgba(8,2,10,0);color:#fff;visibility:hidden;transition:background .8s,visibility .8s}
+.wish-night.on{background:rgba(8,2,10,.94);visibility:visible}
+.wish-text{font-family:var(--script);font-size:clamp(28px,7vw,42px);line-height:1.3;max-width:520px;min-height:2.6em;text-shadow:0 0 14px #ff8fb1}
+.wish-cake{filter:drop-shadow(0 0 28px rgba(255,183,3,.55));transition:filter 1s}
+.wish-night.done .wish-cake{filter:brightness(.75)}
+.wish-night .flame{transition:opacity .35s}
+.wish-night .flame.blow{animation:blow .15s infinite alternate}
+@keyframes blow{from{transform:skewX(25deg) scale(.9)}to{transform:skewX(45deg) scale(.6,.8)}}
+.wish-night .flame.out{opacity:0;box-shadow:none}
+.smoke{position:absolute;left:0;top:-14px;width:8px;height:8px;border-radius:50%;background:#ddd;filter:blur(3px);pointer-events:none;animation:smoke 1.8s ease-out forwards}
+@keyframes smoke{from{opacity:.9}to{opacity:0;transform:translate(14px,-60px) scale(3)}}
+.blow-btn{border:0;border-radius:999px;padding:14px 34px;background:linear-gradient(135deg,#ff86a8,#ff4f83);color:#fff;font:700 18px var(--font);box-shadow:0 6px 0 #d13c6b}
+.blow-btn:disabled{opacity:.5}
+.wish-close{position:absolute;top:14px;right:16px;border:0;background:none;color:#fff;font-size:28px}
+.confetti{position:absolute;top:-40px;font-size:24px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.smoke,.confetti{display:none}}
+</style>
+
+<script>
+(() => {
+  const cake = document.querySelector('#card-scene .cake');
+
+  // dòng gợi ý dưới bánh
+  const tip = document.createElement('div');
+  tip.className = 'cake-tip';
+  tip.textContent = '✨ Bấm vào bánh để ước nhé ✨';
+  cake.after(tip);
+  cake.classList.add('clickable');
+  cake.setAttribute('role', 'button');
+  cake.setAttribute('tabindex', '0');
+
+  // màn hình tối
+  const night = document.createElement('div');
+  night.className = 'wish-night';
+  night.setAttribute('role', 'dialog');
+  night.setAttribute('aria-label', 'Ước và thổi nến');
+  night.innerHTML = `
+    <button type="button" class="wish-close" aria-label="Đóng">✕</button>
+    <div class="wish-text" aria-live="polite"></div>
+    <div class="wish-cake"></div>
+    <button type="button" class="blow-btn">🌬️ Thổi nến</button>`;
+  document.body.appendChild(night);
+
+  const text = night.querySelector('.wish-text');
+  const holder = night.querySelector('.wish-cake');
+  const btn = night.querySelector('.blow-btn');
+  let timers = [];
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const reset = () => {
+    timers.forEach(clearTimeout);
+    timers = [];
+    night.querySelectorAll('.confetti').forEach(c => c.remove());
+  };
+
+  function open() {
+    reset();
+    const copy = cake.cloneNode(true);          // bản sao bánh, nến đang cháy
+    copy.classList.remove('clickable');
+    copy.removeAttribute('role');
+    copy.removeAttribute('tabindex');
+    holder.replaceChildren(copy);
+    night.classList.remove('done');
+    night.classList.add('on');
+    text.textContent = 'Nhắm mắt lại và ước một điều đi nào, Bánh Rán 🌠';
+    btn.hidden = false;
+    btn.disabled = true;                        // chờ vài giây để ước
+    later(() => {
+      text.textContent = 'Ước xong chưa? Thổi nến thôi! 🕯️';
+      btn.disabled = false;
+    }, 4000);
+  }
+
+  function blow() {
+    btn.disabled = true;
+    const flames = holder.querySelectorAll('.flame');
+    flames.forEach((f, i) => {
+      f.classList.add('blow');
+      later(() => {
+        f.classList.add('out');
+        const s = document.createElement('i');
+        s.className = 'smoke';
+        f.parentElement.appendChild(s);
+      }, 700 + i * 350);
+    });
+    later(celebrate, 700 + flames.length * 350 + 500);
+  }
+
+  function celebrate() {
+    night.classList.add('done');
+    btn.hidden = true;
+    text.textContent = 'Chúc mừng sinh nhật! Mong điều ước của Bánh Rán sẽ thành sự thật 💖';
+    const icons = ['🎉', '💗', '🌸', '✨', '🎀'];
+    for (let i = 0; i < 36; i++) {
+      const c = document.createElement('span');
+      c.className = 'confetti';
+      c.textContent = icons[i % icons.length];
+      c.style.left = Math.random() * 95 + '%';
+      c.style.animationDuration = 2.5 + Math.random() * 2.5 + 's';
+      c.style.animationDelay = Math.random() * 1.2 + 's';
+      night.appendChild(c);
+    }
+  }
+
+  const close = () => { reset(); night.classList.remove('on'); };
+
+  cake.addEventListener('click', open);
+  cake.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+  });
+  btn.addEventListener('click', blow);
+  night.querySelector('.wish-close').addEventListener('click', close);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+})();
+</script>
 </body>
 </html>
