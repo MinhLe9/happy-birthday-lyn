@@ -92,7 +92,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .age{position:absolute;left:-4px;top:-8px;width:62px;height:62px;border-radius:50%;background:linear-gradient(145deg,#ff86a8,#ff4f83);color:#fff;font:700 30px/62px var(--script);text-align:center;box-shadow:0 6px 12px rgba(255,79,131,.4);border:3px solid #fff;transform:rotate(-12deg);z-index:5}
 
 .side{display:flex;flex-direction:column;gap:14px;align-items:center}
-.photo{width:190px;height:220px;padding:10px 10px 32px;background:#fff;border-radius:6px;box-shadow:0 10px 22px rgba(176,36,90,.28);transform:rotate(-3deg);position:relative}
+.photos{display:flex;gap:12px;justify-content:center;width:100%;padding-top:14px}
+.photos .photo:nth-child(2){transform:rotate(3deg)}
+.photo{flex:1;min-width:0;max-width:170px;aspect-ratio:19/22;padding:10px 10px 32px;background:#fff;border-radius:6px;box-shadow:0 10px 22px rgba(176,36,90,.28);transform:rotate(-3deg);position:relative}
 .photo .in{width:100%;height:100%;background:var(--p4) center/cover no-repeat;border:2px dashed var(--p1);display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--p2);padding:8px}
 .photo::after{content:'📌';position:absolute;top:-14px;left:50%;font-size:24px}
 .wish{background:var(--p4);border:2px solid var(--p3);border-radius:18px;padding:14px 16px;font-family:var(--script);font-size:23px;line-height:1.35;font-weight:600}
@@ -160,7 +162,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
         </div>
       </div>
       <div class="side">
-        <div class="photo"><div class="in" id="photoIn" role="img" aria-label="Ảnh kỷ niệm">📷</div></div>
+        <div class="photos">
+          <div class="photo"><div class="in" id="photoIn" role="img" aria-label="Ảnh kỷ niệm 1">📷</div></div>
+          <div class="photo"><div class="in" id="photoIn2" role="img" aria-label="Ảnh kỷ niệm 2">📷</div></div>
+        </div>
         <div class="wish">Năm đầu đón sinh nhật với em, anh chúc em tuổi mới thật nhiều niềm vui, sức khỏe và những điều dịu dàng nhất. Mong mọi ước mơ của em đều nở hoa nhó! 🌷, và mong sẽ còn nhìu năm sau nữa ạa</div>
       </div>
     </div>
@@ -184,7 +189,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 <script>
 /* ===== CẤU HÌNH (sửa tại đây) ===== */
 const PASSWORD = "3011";
-const DEFAULT_PHOTO = "ran.jpg";        // ảnh trong khung polaroid
+const DEFAULT_PHOTO = "ran.jpg";        // ảnh trong khung polaroid thứ nhất
+const SECOND_PHOTO = "ran2.jpg";      // ảnh trong khung polaroid thứ hai
 const DEFAULT_MUSIC = "BTS.mp3";   // file nhạc (nên đổi tên thành verse1.mp3 cho an toàn)
 const DEFAULT_COVER = "BTS.jpg";      // ảnh bìa bài hát (tải lên cùng thư mục với index.html)
 const SONG_TITLE = "the truth untold";           // tên bài hát hiển thị
@@ -228,8 +234,9 @@ function check() {
 }
 
 /* 3: ảnh */
-const setPhoto = src => { const p = $('photoIn'); p.style.backgroundImage = `url("${src}")`; p.textContent = ""; };
+const setPhoto = (src, id = 'photoIn') => { const p = $(id); p.style.backgroundImage = `url("${src}")`; p.textContent = ""; };
 if (DEFAULT_PHOTO) setPhoto(DEFAULT_PHOTO);
+if (SECOND_PHOTO) setPhoto(SECOND_PHOTO, 'photoIn2');
 
 /* 3: nhạc do bạn chọn sẵn */
 const audio = $('audio');
@@ -313,7 +320,7 @@ audio.ontimeupdate = () => { if (audio.duration) $('barFill').style.width = (aud
     holder.replaceChildren(copy);
     night.classList.remove('done');
     night.classList.add('on');
-    text.textContent = 'Nhắm mắt lại và ước một điều đi nào ạ 🌠';
+    text.textContent = 'Nhắm mắt lại và ước một điều đi ạ 🌠';
     btn.hidden = false;
     btn.disabled = true;                        // chờ vài giây để ước
     later(() => {
@@ -340,7 +347,7 @@ audio.ontimeupdate = () => { if (audio.duration) $('barFill').style.width = (aud
   function celebrate() {
     night.classList.add('done');
     btn.hidden = true;
-    text.textContent = 'Chúc mừng sinh nhật em! Anh sẽ không hỏi em ước gì đâu nhưng anh mong điều ước của em sẽ thành sự thật 💖';
+    text.textContent = 'Chúc mừng sinh nhật em! Anh mong điều ước của em sẽ thành sự thật ạ 💖';
     const icons = ['🎉', '💗', '🌸', '✨', '🎀'];
     for (let i = 0; i < 36; i++) {
       const c = document.createElement('span');
